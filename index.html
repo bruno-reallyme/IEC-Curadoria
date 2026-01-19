@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saber Senac | Suíte de Curadoria & Design Instrucional</title>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        :root {
+            --senac-blue: #004587;
+            --senac-dark-blue: #002f5c;
+            --senac-orange: #F68D2E;
+            --bg-light: #f3f6f9;
+            --white: #ffffff;
+            --text-main: #333;
+            --border-radius: 8px;
+            --shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Roboto', Helvetica, Arial, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* --- Layout Principal --- */
+        .app-container {
+            max-width: 1280px;
+            margin: 30px auto;
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Header --- */
+        header {
+            background: linear-gradient(135deg, var(--senac-blue) 0%, var(--senac-dark-blue) 100%);
+            color: white;
+            padding: 25px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        header .badge {
+            background: var(--senac-orange);
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        /* --- Navegação --- */
+        .nav-tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            padding: 0 20px;
+        }
+
+        .nav-btn {
+            padding: 18px 25px;
+            border: none;
+            background: transparent;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-btn:hover { color: var(--senac-blue); background: #f8f9fa; }
+        .nav-btn.active { color: var(--senac-blue); border-bottom-color: var(--senac-orange); }
+
+        /* --- Seções de Conteúdo --- */
+        .content-area { padding: 40px; }
+        .section { display: none; animation: fadeIn 0.4s ease-in-out; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Inputs e Formulários --- */
+        .input-group { margin-bottom: 20px; }
+        label { display: block; font-weight: 600; color: var(--senac-blue); margin-bottom: 8px; }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: 0.3s;
+            box-sizing: border-box;
+        }
+        
+        .form-control:focus {
+            border-color: var(--senac-orange);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(246, 141, 46, 0.15);
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+        /* --- Botões --- */
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary { background: var(--senac-blue); color: white; }
+        .btn-primary:hover { background: var(--senac-dark-blue); box-shadow: 0 2px 8px rgba(0,69,135,0.3); }
+        
+        .btn-action { background: var(--senac-orange); color: white; }
+        .btn-action:hover { background: #d6761f; box-shadow: 0 2px 8px rgba(246,141,46,0.3); }
+
+        .btn-outline { background: white; border: 1px solid var(--senac-blue); color: var(--senac-blue); }
+        .btn-outline:hover { background: #f0f7ff; }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+
+        /* --- Área de Resultados (Folha A4) --- */
+        .paper-preview {
+            background: white;
+            border: 1px solid #e0e0e0;
+            padding: 40px;
+            margin-top: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-radius: 4px;
+            min-height: 500px;
+            position: relative;
+        }
+
+        .paper-header {
+            border-bottom: 2px solid var(--senac-blue);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .paper-header h2 { margin: 0; color: var(--senac-blue); font-size: 1.4rem; }
+        .paper-meta { text-align: right; font-size: 0.85rem; color: #666; }
+
+        /* --- Tabela de Curadoria --- */
+        .curation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .curation-table th {
+            background: var(--senac-blue);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .curation-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+
+        .curation-table tr:hover { background-color: #f9f9f9; }
+
+        .tag-type {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+        .tag-internal { background: #e3f2fd; color: #0d47a1; border: 1px solid #bbdefb; }
+        .tag-external { background: #fff3e0; color: #e65100; border: 1px solid #ffe0b2; }
+        .tag-video { background: #ffebee; color: #c62828; border: 1px solid #ffcdd2; }
+        .tag-article { background: #f1f8e9; color: #33691e; border: 1px solid #dcedc8; }
+
+        .link-btn {
+            color: var(--senac-blue);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .link-btn:hover { text-decoration: underline; }
+
+        .hidden { display: none; }
+
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header>
+        <h1><i class="fas fa-layer-group"></i> Saber Senac <span class="badge">Curadoria Pro v3.0</span></h1>
+        <div style="font-size: 0.9rem; opacity: 0.9;"><i class="fas fa-database"></i> Catálogo Full Integrado</div>
+    </header>
+
+    <nav class="nav-tabs">
+        <button class="nav-btn active" onclick="switchTab('tab-curadoria')"><i class="fas fa-search-plus"></i> Fábrica de Curadoria</button>
+        <button class="nav-btn" onclick="switchTab('tab-catalogo')"><i class="fas fa-list"></i> Catálogo Completo</button>
+        <button class="nav-btn" onclick="switchTab('tab-ferramentas')"><i class="fas fa-tools"></i> Ferramentas Rápidas</button>
+    </nav>
+
+    <div id="tab-curadoria" class="section content-area active">
+        <div class="grid-2">
+            <div>
+                <label><i class="fas fa-bullseye"></i> Tema ou Competência Central</label>
+                <input type="text" id="input-tema" class="form-control" placeholder="Ex: Liderança, Excel, Inteligência Artificial...">
+            </div>
+            <div>
+                <label><i class="fas fa-filter"></i> Contexto de Aplicação</label>
+                <select id="input-contexto" class="form-control">
+                    <option value="Trilha de Aprendizagem">Trilha de Aprendizagem (Completa)</option>
+                    <option value="Pré-Work">Pré-Work (Nivelamento)</option>
+                    <option value="Pílula de Conhecimento">Pílula de Conhecimento (Microlearning)</option>
+                    <option value="Material de Apoio">Material de Apoio (Pós-aula)</option>
+                </select>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <label><i class="fas fa-sliders-h"></i> Refinamento da Pesquisa Automática</label>
+            <div class="grid-3">
+                <label style="font-weight: normal;"><input type="checkbox" id="chk-video" checked> Incluir Vídeos (YouTube/TED)</label>
+                <label style="font-weight: normal;"><input type="checkbox" id="chk-artigo" checked> Incluir Artigos (Google Scholar)</label>
+                <label style="font-weight: normal;"><input type="checkbox" id="chk-senac" checked> Priorizar Catálogo Senac</label>
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-action" onclick="gerarPlanoCuradoria()"><i class="fas fa-magic"></i> Gerar Plano de Curadoria</button>
+            <button class="btn btn-outline" onclick="limparCampos()"><i class="fas fa-eraser"></i> Limpar</button>
+        </div>
+
+        <div id="resultado-area" class="hidden">
+            <hr style="margin: 30px 0; border: 0; border-top: 1px solid #eee;">
+            
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px;">
+                <h3 style="color:var(--senac-blue); margin:0;">Visualização do Plano</h3>
+                <div class="btn-group" style="margin:0;">
+                    <button class="btn btn-primary" style="padding: 8px 15px; font-size: 0.9rem;" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+                    <button class="btn btn-outline" style="padding: 8px 15px; font-size: 0.9rem;" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Excel</button>
+                </div>
+            </div>
+
+            <div id="paper-content" class="paper-preview">
+                <div class="paper-header">
+                    <div>
+                        <h2>Plano de Curadoria Educacional</h2>
+                        <div style="color: var(--senac-orange); font-weight: bold; margin-top: 5px;">Saber Senac</div>
+                    </div>
+                    <div class="paper-meta">
+                        Gerado em: <span id="data-geracao"></span><br>
+                        Solicitante: Equipe de D.I.
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px; background: #f8f9fa; padding: 15px; border-radius: 6px;">
+                    <strong>Tema Central:</strong> <span id="res-tema"></span><br>
+                    <strong>Formato:</strong> <span id="res-contexto"></span>
+                </div>
+
+                <h4>1. Recursos Internos (Catálogo Saber Senac)</h4>
+                <p style="font-size: 0.9rem; color: #666;">Cursos disponíveis no portfólio interno alinhados ao tema.</p>
+                <table class="curation-table" id="tabela-interna">
+                    <thead>
+                        <tr>
+                            <th width="50%">Curso/Recurso</th>
+                            <th width="20%">Categoria</th>
+                            <th width="15%">Carga Horária</th>
+                            <th width="15%">Ação</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h4 style="margin-top: 30px;">2. Curadoria Externa (Pesquisa Inteligente)</h4>
+                <p style="font-size: 0.9rem; color: #666;">Seleção de materiais complementares (Vídeos, Artigos, Ferramentas) para enriquecer a experiência.</p>
+                <table class="curation-table" id="tabela-externa">
+                    <thead>
+                        <tr>
+                            <th width="15%">Tipo</th>
+                            <th width="50%">Título Sugerido / Tópico de Pesquisa</th>
+                            <th width="20%">Fonte Recomendada</th>
+                            <th width="15%">Link Direto</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                
+                <div style="margin-top: 40px; font-size: 0.8rem; color: #999; border-top: 1px solid #eee; padding-top: 10px;">
+                    Documento gerado automaticamente pela Suíte de Curadoria Saber Senac. Valide os links externos antes de disponibilizar.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-catalogo" class="section content-area">
+        <h2>Catálogo Completo Saber Senac</h2>
+        <input type="text" id="filtro-catalogo" class="form-control" placeholder="Filtrar tabela..." onkeyup="filtrarCatalogo()">
+        <br>
+        <div style="max-height: 600px; overflow-y: auto; border: 1px solid #ddd;">
+            <table class="curation-table" id="tabela-geral-catalogo">
+                <thead>
+                    <tr>
+                        <th>Categoria</th>
+                        <th>Nome do Curso</th>
+                        <th>Carga Horária</th>
+                        <th>ID</th>
+                    </tr>
+                </thead>
+                <tbody id="catalogo-body">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="tab-ferramentas" class="section content-area">
+        <div class="grid-2">
+            <div style="background: white; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
+                <h3 style="margin-top:0; color: var(--senac-blue);"><i class="fas fa-video"></i> Gerador de Roteiro de Vídeo</h3>
+                <input type="text" id="vid-tema" class="form-control" placeholder="Tema do Vídeo" style="margin-bottom: 10px;">
+                <textarea id="vid-topicos" class="form-control" placeholder="Listar 3 tópicos principais..." style="height: 100px; margin-bottom: 10px;"></textarea>
+                <button class="btn btn-primary" onclick="gerarScriptVideo()">Gerar Roteiro</button>
+                <pre id="out-video" style="background:#f4f4f4; padding:10px; margin-top:10px; border-radius:4px; font-size:0.85rem; display:none; white-space: pre-wrap;"></pre>
+            </div>
+
+            <div style="background: white; padding: 20px; border: 1px solid #eee; border-radius: 8px;">
+                <h3 style="margin-top:0; color: var(--senac-blue);"><i class="fas fa-search"></i> Pesquisa Rápida (Links)</h3>
+                <p>Gera links de pesquisa otimizada para validação manual.</p>
+                <input type="text" id="quick-search" class="form-control" placeholder="Termo..." style="margin-bottom:10px;">
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn btn-outline" onclick="window.open(`https://scholar.google.com.br/scholar?q=${document.getElementById('quick-search').value}`)">Scholar</button>
+                    <button class="btn btn-outline" onclick="window.open(`https://www.youtube.com/results?search_query=${document.getElementById('quick-search').value}`)">YouTube</button>
+                    <button class="btn btn-outline" onclick="window.open(`https://www.scielo.br/search?q=${document.getElementById('quick-search').value}`)">Scielo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- 1. BANCO DE DADOS INTEGRADO (Extraído do seu CSV) ---
+    // Estrutura otimizada para performance
+    const dbSenac = [
+        {cat:"Comunicação Estratégica", nome:"Trilha - Comunicação Institucional", ch:"N/A", id:158},
+        {cat:"Diretrizes e Normas", nome:"Trilha - Code TI", ch:"N/A", id:92},
+        {cat:"Diretrizes e Normas", nome:"Trilha - CODEPE", ch:"9h", id:106},
+        {cat:"Diretrizes e Normas", nome:"Conhecendo a Educação Profissional do Senac", ch:"3h", id:26},
+        {cat:"Diretrizes e Normas", nome:"Conhecendo o Senac", ch:"2h", id:27},
+        {cat:"Diretrizes e Normas", nome:"Contribuição Compulsória: Recursos", ch:"2h", id:28},
+        {cat:"Diretrizes e Normas", nome:"Gestão e Fiscalização de Contratos", ch:"3h", id:36},
+        {cat:"Diretrizes e Normas", nome:"Modalidades de Contratação", ch:"3h", id:42},
+        {cat:"Diretrizes e Normas", nome:"Atos Normativos do Senac", ch:"2h", id:3},
+        {cat:"Diretrizes e Normas", nome:"PSG 1: Criação e Operacionalização", ch:"3h", id:53},
+        {cat:"Diretrizes e Normas", nome:"Trilha - SIG", ch:"36h", id:110},
+        {cat:"ESG na Prática", nome:"Trilha - Gestão Responsável", ch:"N/A", id:159},
+        {cat:"ESG na Prática", nome:"Segurança Psicológica", ch:"2h", id:231},
+        {cat:"ESG na Prática", nome:"Trilha - Sustentabilidade", ch:"5h", id:160},
+        {cat:"Inova Mais", nome:"Trilha - Competências para Inovação", ch:"N/A", id:97},
+        {cat:"Inova Mais", nome:"Do Prompt à Prática: Copilot Chat", ch:"1h 30m", id:344},
+        {cat:"Inova Mais", nome:"Trilha IA-900: Fundamentos de IA", ch:"N/A", id:253},
+        {cat:"Inova Mais", nome:"Introdução à Inteligência Artificial", ch:"3h", id:310},
+        {cat:"Inova Mais", nome:"Metodologias Ágeis", ch:"2h", id:228},
+        {cat:"Inova Mais", nome:"Microsoft Copilot", ch:"1h 30m", id:308},
+        {cat:"Inova Mais", nome:"Trilha - Análise de Dados para Gestão", ch:"N/A", id:233},
+        {cat:"Inova Mais", nome:"Workshop Gestão Orientada a Dados", ch:"8h", id:312},
+        {cat:"Jeito Senac de Educar", nome:"Trilha - Educação Flexível", ch:"N/A", id:112},
+        {cat:"Jeito Senac de Educar", nome:"Programa MIE Expert 2025-2026", ch:"32h", id:342},
+        {cat:"Jeito Senac de Educar", nome:"Trilha - Modelo Pedagógico Senac", ch:"N/A", id:111},
+        {cat:"Jeito Senac de Educar", nome:"Simulação como Método de Aprendizagem", ch:"50h", id:309},
+        {cat:"Jeito Senac de Educar", nome:"Trilha - Formação Docente em IA", ch:"N/A", id:245},
+        {cat:"Legado das Competições", nome:"CSEP 2025 - Confeitaria", ch:"N/A", id:"Fórum"},
+        {cat:"Legado das Competições", nome:"CSEP 2025 - Cozinha", ch:"N/A", id:"Fórum"},
+        {cat:"Legado das Competições", nome:"CSEP 2025 - Cabeleireiro", ch:"N/A", id:"Fórum"},
+        {cat:"Lidere", nome:"Liderança Engajadora", ch:"2h", id:226},
+        {cat:"Lidere", nome:"Liderança Exponencial", ch:"2h", id:227},
+        {cat:"Lidere", nome:"Trilha - Competências Transversais", ch:"5h", id:146},
+        {cat:"Programa Reconhecimento", nome:"Programa Acelera", ch:"N/A", id:307},
+        {cat:"Programa Reconhecimento", nome:"Programa Inova", ch:"N/A", id:305},
+        {cat:"Análise de Dados", nome:"Capacidade Analítica", ch:"2h", id:223},
+        {cat:"Análise de Dados", nome:"Power BI", ch:"1h 30m", id:237},
+        {cat:"Análise de Dados", nome:"Decisões Inteligentes: Fundamentos", ch:"3h", id:102},
+        {cat:"TI e Segurança", nome:"Segurança da Informação", ch:"2h", id:56},
+        {cat:"TI e Segurança", nome:"Gestão de Projetos de TI", ch:"1h", id:34},
+        {cat:"Inovação", nome:"Complexidade e Solução de Problemas", ch:"3h", id:4},
+        {cat:"Inovação", nome:"Criatividade", ch:"1h", id:128},
+        {cat:"Competências Transversais", nome:"Gestão Colaborativa e Escuta Atenta", ch:"3m", id:138},
+        {cat:"Competências Transversais", nome:"Liderança 4.0", ch:"3h", id:73},
+        {cat:"Competências Transversais", nome:"Pipeline de Liderança", ch:"1h 30m", id:174},
+        {cat:"Comunicação", nome:"A Força da Marca Senac", ch:"2h", id:2},
+        {cat:"Comunicação", nome:"Comunicação Interna do Senac", ch:"3h", id:6},
+        {cat:"Inovação", nome:"Design Thinking", ch:"40m", id:145},
+        {cat:"Inovação", nome:"Business Model Canvas", ch:"40m", id:130},
+        {cat:"Inovação", nome:"IA, ChatGPT e Futuro das Profissões", ch:"50m", id:127},
+        {cat:"IA Educacional", nome:"Canva para Educação", ch:"5h", id:147},
+        {cat:"IA Educacional", nome:"FluêncIA para Educadores", ch:"1h", id:239},
+        {cat:"Gestão Responsável", nome:"Compliance", ch:"3h", id:5},
+        {cat:"Gestão Responsável", nome:"Lei Geral de Proteção de Dados (LGPD)", ch:"2h", id:19},
+        {cat:"Gestão Responsável", nome:"Ética nos Ambientes Profissionais", ch:"9m", id:143},
+        {cat:"Modelo Pedagógico", nome:"Avaliação da Aprendizagem", ch:"3h", id:25},
+        {cat:"Modelo Pedagógico", nome:"Metodologias Ativas", ch:"3h", id:41},
+        {cat:"Modelo Pedagógico", nome:"Projeto Integrador", ch:"2h", id:52},
+        {cat:"Viver & Aprender", nome:"Comunicação Não Violenta", ch:"4h", id:15},
+        {cat:"Viver & Aprender", nome:"Gestão de Conflitos", ch:"3h", id:16},
+        {cat:"Viver & Aprender", nome:"Gestão do Tempo", ch:"3h", id:17},
+        {cat:"Viver & Aprender", nome:"Inteligência Emocional", ch:"4h", id:18},
+        {cat:"Viver & Aprender", nome:"Mude seu Mindset", ch:"2h", id:229},
+        {cat:"Viver & Aprender", nome:"Empatia: Conexões Fortes", ch:"1h", id:222}
+    ];
+
+    // --- 2. LÓGICA DE INTERFACE ---
+    
+    // Inicialização
+    window.onload = function() {
+        carregarTabelaCatalogo();
+        document.getElementById('data-geracao').innerText = new Date().toLocaleDateString('pt-BR');
+    };
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        
+        // Acha o botão clicado e ativa
+        const buttons = document.getElementsByClassName('nav-btn');
+        for(let btn of buttons) {
+            if(btn.getAttribute('onclick').includes(tabId)) btn.classList.add('active');
+        }
+    }
+
+    // --- 3. LÓGICA DE CURADORIA E PESQUISA INTELIGENTE ---
+
+    function gerarPlanoCuradoria() {
+        const tema = document.getElementById('input-tema').value.trim();
+        const contexto = document.getElementById('input-contexto').value;
+        const includeVideo = document.getElementById('chk-video').checked;
+        const includeArtigo = document.getElementById('chk-artigo').checked;
+
+        if (!tema) { alert("Por favor, digite um tema para iniciar."); return; }
+
+        // Atualizar Cabeçalho do Preview
+        document.getElementById('res-tema').innerText = tema.toUpperCase();
+        document.getElementById('res-contexto').innerText = contexto;
+        document.getElementById('resultado-area').classList.remove('hidden');
+
+        // 1. Busca Interna (Fuzzy Search Simples)
+        const termos = tema.toLowerCase().split(' ');
+        const resultadosInternos = dbSenac.filter(item => {
+            const textoItem = (item.nome + " " + item.cat).toLowerCase();
+            return termos.some(t => textoItem.includes(t));
+        });
+
+        renderizarTabelaInterna(resultadosInternos);
+
+        // 2. Geração de Curadoria Externa (Simulação Inteligente)
+        renderizarTabelaExterna(tema, includeVideo, includeArtigo);
+    }
+
+    function renderizarTabelaInterna(dados) {
+        const tbody = document.querySelector('#tabela-interna tbody');
+        tbody.innerHTML = '';
+
+        if (dados.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#777;"><i>Nenhum curso interno exato encontrado para este tema. Verifique a grafia ou consulte o catálogo completo.</i></td></tr>`;
+            return;
+        }
+
+        dados.forEach(d => {
+            const row = `
+                <tr>
+                    <td><strong>${d.nome}</strong></td>
+                    <td><span class="tag-type tag-internal">${d.cat}</span></td>
+                    <td>${d.ch}</td>
+                    <td><a href="#" class="link-btn">Acessar LMS</a></td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+
+    function renderizarTabelaExterna(tema, video, artigo) {
+        const tbody = document.querySelector('#tabela-externa tbody');
+        tbody.innerHTML = '';
+        let sugestoes = [];
+
+        // Lógica de "Prompt Engineering" simulada para gerar buscas úteis
+        if (video) {
+            sugestoes.push({
+                tipo: 'Vídeo',
+                tagClass: 'tag-video',
+                titulo: `Palestra/TED: O Futuro de ${tema}`,
+                fonte: 'YouTube / TED Talks',
+                url: `https://www.youtube.com/results?search_query=TED+Talk+${encodeURIComponent(tema)}`
+            });
+            sugestoes.push({
+                tipo: 'Vídeo',
+                tagClass: 'tag-video',
+                titulo: `Tutorial Prático: ${tema} para Iniciantes`,
+                fonte: 'YouTube Edu',
+                url: `https://www.youtube.com/results?search_query=Aula+Prática+${encodeURIComponent(tema)}`
+            });
+        }
+
+        if (artigo) {
+            sugestoes.push({
+                tipo: 'Artigo',
+                tagClass: 'tag-article',
+                titulo: `Artigo Acadêmico: Tendências em ${tema}`,
+                fonte: 'Google Scholar',
+                url: `https://scholar.google.com.br/scholar?q=${encodeURIComponent(tema)}`
+            });
+            sugestoes.push({
+                tipo: 'Artigo',
+                tagClass: 'tag-article',
+                titulo: `Estudo de Caso: Aplicação de ${tema} no Brasil`,
+                fonte: 'Scielo / Redalyc',
+                url: `https://www.scielo.br/search?q=${encodeURIComponent(tema)}`
+            });
+        }
+
+        // Adiciona Podcast Genérico
+        sugestoes.push({
+            tipo: 'Podcast',
+            tagClass: 'tag-external',
+            titulo: `Episódio sobre ${tema}`,
+            fonte: 'Spotify / Google Podcasts',
+            url: `https://www.google.com/search?q=Podcast+sobre+${encodeURIComponent(tema)}`
+        });
+
+        sugestoes.forEach(s => {
+            const row = `
+                <tr>
+                    <td><span class="tag-type ${s.tagClass}">${s.tipo}</span></td>
+                    <td>${s.titulo}</td>
+                    <td>${s.fonte}</td>
+                    <td><a href="${s.url}" target="_blank" class="btn btn-outline" style="padding:4px 10px; font-size:0.75rem;"><i class="fas fa-external-link-alt"></i> Buscar Agora</a></td>
+                </tr>
+            `;
+            tbody.innerHTML += row;
+        });
+    }
+
+    function limparCampos() {
+        document.getElementById('input-tema').value = '';
+        document.getElementById('resultado-area').classList.add('hidden');
+    }
+
+    // --- 4. EXPORTAÇÃO (PDF e EXCEL) ---
+
+    // Exportar PDF usando html2pdf (Renderiza a div 'paper-content')
+    async function exportPDF() {
+        const { jsPDF } = window.jspdf;
+        const element = document.getElementById('paper-content');
+        
+        // Feedback visual
+        const originalBtn = event.target.innerHTML;
+        event.target.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Gerando...';
+
+        html2canvas(element, { scale: 2 }).then(canvas => {
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            
+            const imgWidth = 210;
+            const imgHeight = canvas.height * imgWidth / canvas.width;
+            
+            pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+            pdf.save(`Plano_Curadoria_${document.getElementById('res-tema').innerText}.pdf`);
+            
+            event.target.innerHTML = originalBtn;
+        });
+    }
+
+    // Exportar Excel usando SheetJS
+    function exportExcel() {
+        const wb = XLSX.utils.book_new();
+        
+        // Pega dados das tabelas HTML
+        const tblInterna = document.getElementById('tabela-interna');
+        const tblExterna = document.getElementById('tabela-externa');
+        
+        const ws1 = XLSX.utils.table_to_sheet(tblInterna);
+        const ws2 = XLSX.utils.table_to_sheet(tblExterna);
+        
+        XLSX.utils.book_append_sheet(wb, ws1, "Recursos Internos");
+        XLSX.utils.book_append_sheet(wb, ws2, "Curadoria Externa");
+        
+        XLSX.writeFile(wb, `Curadoria_${document.getElementById('res-tema').innerText}.xlsx`);
+    }
+
+    // --- 5. FERRAMENTAS DO CATÁLOGO E EXTRAS ---
+
+    function carregarTabelaCatalogo() {
+        const tbody = document.getElementById('catalogo-body');
+        let html = '';
+        dbSenac.forEach(item => {
+            html += `
+                <tr>
+                    <td><span class="tag-type tag-internal">${item.cat}</span></td>
+                    <td style="font-weight:600;">${item.nome}</td>
+                    <td>${item.ch}</td>
+                    <td><small>#${item.id}</small></td>
+                </tr>
+            `;
+        });
+        tbody.innerHTML = html;
+    }
+
+    function filtrarCatalogo() {
+        const term = document.getElementById('filtro-catalogo').value.toLowerCase();
+        const rows = document.querySelectorAll('#catalogo-body tr');
+        
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(term) ? '' : 'none';
+        });
+    }
+
+    function gerarScriptVideo() {
+        const tema = document.getElementById('vid-tema').value;
+        const topicos = document.getElementById('vid-topicos').value;
+        
+        const script = `ROTEIRO DE VÍDEO EDUCACIONAL
+------------------------------------------
+TEMA: ${tema}
+PÚBLICO: Alunos Senac
+TOM DE VOZ: Profissional e Acolhedor
+
+[00:00 - 00:15] INTRODUÇÃO (GANCHO)
+Vídeo na tela: Instrutor em plano médio.
+Áudio: "Olá! Você já parou para pensar como ${tema} impacta o seu dia a dia profissional? Hoje vamos desvendar isso."
+
+[00:15 - 00:45] DESENVOLVIMENTO
+Vídeo na tela: Letterings aparecendo com os tópicos.
+Áudio: "Nesta pílula, vamos focar em três pontos essenciais:
+${topicos.replace(/\n/g, '\n- ')}"
+
+[00:45 - 01:00] CONCLUSÃO E CTA
+Vídeo na tela: Instrutor volta. Logo Senac no canto.
+Áudio: "Para se aprofundar, acesse o material de apoio na plataforma. Até a próxima!"
+------------------------------------------`;
+
+        const out = document.getElementById('out-video');
+        out.innerText = script;
+        out.style.display = 'block';
+    }
+
+</script>
+
+</body>
+</html>
